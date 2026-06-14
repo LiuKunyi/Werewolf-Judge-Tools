@@ -1669,6 +1669,8 @@ function renderCapsuleSetup(){
 
         controlRule=!controlRule;
 
+        saveSetupDraft();
+
         renderCapsuleSetup();
     };
 
@@ -1678,6 +1680,8 @@ function renderCapsuleSetup(){
 
         openPlayerPresetDialog();
     };
+
+    saveSetupDraft();
 
 }
 
@@ -2440,7 +2444,6 @@ function startGame(){
 
     currentPlayer=1;
 
-
     updatePlayer();
 
     saveEverything();
@@ -3069,13 +3072,13 @@ function showIdentityTable(
     resetTimer=true
 ){
 
-    saveEverything();
-
     const oldScrollY = window.scrollY;
 
     setPhaseTitle("夜晚");
 
     currentPage="identity";
+    
+    saveEverything();
 
     document.getElementById("playerText")
     .innerText="";
@@ -3236,12 +3239,12 @@ function showDeathSettlementPage(
     scrollToTop();
 }
 
-    saveEverything();
 
     setPhaseTitle("白天");
 
     currentPage="settlement";
 
+    saveEverything();
 
     let html=getWinText();
 
@@ -3454,10 +3457,10 @@ function refreshSpeechTableOnly(){
 
 function showSpeechPage(resetTimer=true){
 
-    saveEverything();
-
     currentPage="speech";
     setPhaseTitle("白天");
+
+    saveEverything();
 
     document.getElementById("playerText").innerText="";
     document.getElementById("identity").classList.add("hidden");
@@ -3589,11 +3592,11 @@ function startPKSpeech(
     resetTimer=true
 ){
 
-    saveEverything();
-
     window.pkPendingPlayers=players;
     currentPage="pkSpeech";
     setPhaseTitle("白天");
+    
+    saveEverything();
 
     document.getElementById("playerText").innerText="";
     document.getElementById("identity").classList.add("hidden");
@@ -4862,8 +4865,6 @@ document.addEventListener("touchcancel",()=>{
 
 },{passive:true});
 
-applyPreset("witch6");
-
 </script>
 
 <script>
@@ -4919,39 +4920,99 @@ if("serviceWorker" in navigator){
 
 }
 
-if(loadGameState()){
+function showRestoreDialog(){
 
-    if(identities.length){
+    if(
+        confirm(
+            "检测到未完成对局，是否恢复？"
+        )
+    ){
 
-        switch(currentPage){
+        localStorage.removeItem(
+            "wolfJudgeAutoSave"
+        );
 
-            case "speech":
-                showSpeechPage(false);
-                break;
+        document.getElementById("setupPage")
+        .classList.add("hidden");
 
-            case "pkSpeech":
-                startPKSpeech(
-                    window.pkPendingPlayers||[],
-                    false
-                );
-                break;
+        document.getElementById("gamePage")
+        .classList.remove("hidden");
 
-            case "settlement":
-                showDeathSettlementPage(false);
-                break;
+        if(identities.length){
 
-            case "voteResult":
-                finishVoting();
-                break;
+            switch(currentPage){
 
-            default:
-                showIdentityTable(false);
+                case "speech":
+                    showSpeechPage(false);
+                    break;
+
+                case "pkSpeech":
+                    startPKSpeech(
+                        window.pkPendingPlayers||[],
+                        false
+                    );
+                    break;
+
+                case "settlement":
+                    showDeathSettlementPage(false);
+                    break;
+
+                case "voteResult":
+                    finishVoting();
+                    break;
+
+                default:
+                    showIdentityTable(false);
+            }
+
+        }else{
+
+            loadSetupDraft();
+            renderCapsuleSetup();
         }
 
     }else{
 
-        renderCapsuleSetup();
+        if(
+            confirm(
+                "将丢弃当前存档并开始新对局"
+            )
+        ){
+
+            localStorage.removeItem(
+                "wolfJudgeAutoSave"
+            );
+
+            if(loadSetupDraft()){
+
+                renderCapsuleSetup();
+
+            }else{
+
+                applyPreset("witch6");
+            }
+
+        }else{
+
+            showRestoreDialog();
+        }
     }
+}
+
+if(loadGameState()){
+
+    showRestoreDialog();
+
+}else if(
+    loadSetupDraft() &&
+    setupRoles.length
+){
+
+    renderCapsuleSetup();
+
+}else{
+
+    applyPreset("witch6");
 }
 
 </script>
