@@ -1,4 +1,4 @@
-const CACHE_NAME="werewolf-1.8.3";
+const CACHE_NAME="werewolf-1.8.3a";
 
 const FILES=[
     "./",
