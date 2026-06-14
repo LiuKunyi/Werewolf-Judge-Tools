@@ -832,6 +832,19 @@ function updatePageMode(){
     });
 }
 
+function scrollToTop(){
+
+    requestAnimationFrame(()=>{
+
+        window.scrollTo({
+            top:0,
+            left:0,
+            behavior:"instant"
+        });
+
+    });
+}
+
 function showAlert(text){
     alert(text);
 }
@@ -1283,7 +1296,7 @@ function cycleFaction(index){
 
     showConfirm("将切换"+(index+1)+"号玩家的阵营为"+next,function(){
         playerFaction[index]=next;
-        showIdentityTable();
+        showIdentityTable(false);
     });
 }
 
@@ -1307,22 +1320,27 @@ function getPlayerDisplayName(index){
         return (index+1)+"号";
     }
 
-    const names=
-    playerNamePresets[
-        currentPlayerPreset
+    const circledNums=[
+        "①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩",
+        "⑪","⑫","⑬","⑭","⑮","⑯","⑰","⑱","⑲","⑳",
+        "㉑","㉒","㉓","㉔","㉕","㉖","㉗","㉘","㉙","㉚",
+        "㉛","㉜","㉝","㉞","㉟","㊱","㊲","㊳","㊴","㊵",
+        "㊶","㊷","㊸","㊹","㊺","㊻","㊼"
     ];
 
-    const name=
-    names[index];
+    const names=
+    playerNamePresets[currentPlayerPreset];
+
+    const name=names[index];
 
     if(!name){
-
         return (index+1)+"号";
     }
 
     return (
-        index+1
-    )+"号（"+name+"）";
+        circledNums[index] ||
+        (index+1)
+    )+" "+name;
 }
 
 function getTotalPlayers(){
@@ -2052,6 +2070,12 @@ function startGame(){
         return;
     }
 
+    if(totalPlayers>47){
+
+        showAlert("玩家人数不能超过47人");
+        return;
+    }
+
         const selectedRoles=
         setupRoles.map(r=>r.role);
     
@@ -2347,9 +2371,28 @@ function refreshCurrentTableOnly(){
         return;
     }
 
+    if(currentPage==="pkSpeech"){
+
+        startPKSpeech(
+            window.pkPendingPlayers,
+            false
+        );
+
+        return;
+    }
+
     if(currentPage==="settlement"){
 
-        showDeathSettlementPage();
+        showDeathSettlementPage(false);
+
+        return;
+    }
+
+    
+
+    if(currentPage==="voteResult"){
+
+        finishVoting();
 
         return;
     }
@@ -2781,7 +2824,7 @@ function showIdentityTable(
     <table id="identityTable">
 
     <tr>
-    <th>编号</th>
+    <th>玩家</th>
     <th>身份</th>
     </tr>
     `;
@@ -2834,6 +2877,8 @@ function showIdentityTable(
     updatePageMode();
 
     if(resetTimer){
+
+        scrollToTop();
         restartNightTimer();
     }
 }
@@ -2849,7 +2894,7 @@ function rebuildIdentityRows(){
 
     table.innerHTML=`
     <tr>
-        <th>编号</th>
+        <th>玩家</th>
         <th>身份</th>
     </tr>
     ` + buildIdentityRows();
@@ -2867,7 +2912,14 @@ function confirmEnterSpeech(){
 }
 
 
-function showDeathSettlementPage(){
+function showDeathSettlementPage(
+    scrollTop=true
+){
+
+    if(scrollTop){
+    scrollToTop();
+}
+
     setPhaseTitle("白天");
 
     currentPage="settlement";
@@ -2891,7 +2943,7 @@ function showDeathSettlementPage(){
     </div>
     `;
 
-    html+='<table><tr><th>编号</th><th>身份</th></tr>';
+    html+='<table><tr><th>玩家</th><th>身份</th></tr>';
 
     identities.forEach((role,i)=>{
 
@@ -2956,6 +3008,8 @@ function showDeathSettlementPage(){
     document.getElementById("result").innerHTML=html;
 
     updatePageMode();
+
+    scrollToTop();
 }
 
 function formatSpeechTime(sec){
@@ -3132,7 +3186,7 @@ function showSpeechPage(resetTimer=true){
 	<table id="speechTable">
 	
 	<tr>
-	<th>编号</th>
+	<th>玩家</th>
 	<th>身份</th>
 	</tr>
 	
@@ -3188,6 +3242,12 @@ function showSpeechPage(resetTimer=true){
 
     updatePageMode();
 
+    if(resetTimer){
+
+        scrollToTop();
+
+    }
+
     if(!resetTimer){
 
         speechSeconds=oldSeconds;
@@ -3197,8 +3257,8 @@ function showSpeechPage(resetTimer=true){
     }
 
     if(resetTimer){
-    restartSpeechTimer();
-}
+        restartSpeechTimer();
+    }
 }
 
 function startPKSpeech(
@@ -3255,7 +3315,7 @@ function startPKSpeech(
 	<table>
 	
 	<tr>
-	<th>编号</th>
+	<th>玩家</th>
 	<th>身份</th>
 	</tr>
 	
@@ -3314,6 +3374,8 @@ function startPKSpeech(
     updatePageMode();
 
     if(resetTimer){
+
+        scrollToTop();
         restartSpeechTimer();
     }
 }
@@ -4252,7 +4314,7 @@ if(isPKVote){
     <table>
 
     <tr>
-    <th>编号</th>
+    <th>玩家</th>
     <th>身份</th>
     </tr>
     `;
@@ -4471,23 +4533,6 @@ document.addEventListener("touchcancel",()=>{
 },{passive:true});
 
 applyPreset("witch6");
-
-let lastTouchEnd=0;
-
-document.addEventListener(
-    "touchend",
-    function(e){
-
-        const now=Date.now();
-
-        if(now-lastTouchEnd<300){
-            e.preventDefault();
-        }
-
-        lastTouchEnd=now;
-    },
-    {passive:false}
-);
 
 </script>
 
