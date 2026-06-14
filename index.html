@@ -13,42 +13,34 @@ content="black-translucent">
 <meta name="apple-mobile-web-app-title"
 content="狼人杀法官助手">
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta
+name="viewport"
+content="
+width=device-width,
+initial-scale=1
+">
 <title>狼人杀法官助手</title>
 
 <style>
 body{
     margin:0;
-    padding:20px 20px 0 20px;
+    padding:20px 20px 86px 20px;
     background:#1f2230;
     overscroll-behavior-y:none;
+    touch-action:pan-y;
+    -webkit-overflow-scrolling:auto;
     color:white;
     font-family:Arial;
     display:flex;
     justify-content:center;
     -webkit-user-select:none;
     user-select:none;
-	 touch-action:manipulation;
-    overflow-x:hidden;
+	 touch-action:pan-y;
 }
 
 .longContentContainer{
     border-bottom-left-radius:0 !important;
     border-bottom-right-radius:0 !important;
-}
-
-body.longContent::after{
-    content:"";
-    position:fixed;
-    left:50%;
-    transform:translateX(-50%);
-    width:calc(95% + 40px);
-    max-width:600px;
-    bottom:-120px;
-    height:220px;
-    background:#2a2d3d;
-    pointer-events:none;
-    z-index:-1;
 }
 
 .container{
@@ -799,10 +791,6 @@ function updatePageMode(){
         return;
     }
 
-    container.classList.remove(
-        "longContentContainer"
-    );
-
     document.body.classList.remove(
         "longContent"
     );
@@ -824,12 +812,14 @@ function updatePageMode(){
 
             if(needScroll){
 
-                container.classList.add(
-                    "longContentContainer"
-                );
-
                 document.body.classList.add(
                     "longContent"
+                );
+
+                document.documentElement
+                .style.setProperty(
+                    "--card-width",
+                    container.offsetWidth+"px"
                 );
 
             if(spacer){
@@ -1004,6 +994,17 @@ let setupRoles=[];
 let currentPreset="witch6";
 let showAvailableRoles=false;
 let playerNames=[];
+let playerNamePresets=
+JSON.parse(
+localStorage.getItem(
+"playerNamePresets"
+)||"{}"
+);
+
+let currentPlayerPreset=
+localStorage.getItem(
+"currentPlayerPreset"
+)||"";
 
 const presets={
     witch6:[
@@ -1297,6 +1298,33 @@ function shuffle(array){
     }
 }
 
+function getPlayerDisplayName(index){
+
+    if(
+        !currentPlayerPreset ||
+        !playerNamePresets[currentPlayerPreset]
+    ){
+        return (index+1)+"号";
+    }
+
+    const names=
+    playerNamePresets[
+        currentPlayerPreset
+    ];
+
+    const name=
+    names[index];
+
+    if(!name){
+
+        return (index+1)+"号";
+    }
+
+    return (
+        index+1
+    )+"号（"+name+"）";
+}
+
 function getTotalPlayers(){
 
     let total=0;
@@ -1409,6 +1437,20 @@ function renderCapsuleSetup(){
         controlRule
         ?"开启"
         :"关闭"
+    }
+
+    </div>
+
+    <div
+    id="playerPresetBtn"
+    class="setupTextBtn">
+
+    自定义玩家名：
+
+    ${
+    currentPlayerPreset
+    ?currentPlayerPreset
+    :"关闭"
     }
 
     </div>
@@ -1575,7 +1617,7 @@ function renderCapsuleSetup(){
     }
 
     document.getElementById(
-    "wolfWinModeBtn"
+        "wolfWinModeBtn"
     ).onclick=function(){
 
     wolfWinMode=
@@ -1593,6 +1635,13 @@ function renderCapsuleSetup(){
         controlRule=!controlRule;
 
         renderCapsuleSetup();
+    };
+
+    document.getElementById(
+        "playerPresetBtn"
+    ).onclick=function(){
+
+        openPlayerPresetDialog();
     };
 
 }
@@ -1759,6 +1808,236 @@ function addRoleToSetup(role,count=1){
     currentPreset="custom";
 
     showAvailableRoles=true;
+
+    renderCapsuleSetup();
+}
+
+function openPlayerPresetDialog(){
+
+    let names=
+    Object.keys(
+        playerNamePresets
+    );
+
+    if(names.length===0){
+
+        const create=
+        confirm(
+            "未添加预设\n\n确定：新增预设\n取消：关闭自定义玩家名"
+        );
+
+        if(create){
+
+            createPlayerPreset();
+
+        }else{
+
+            currentPlayerPreset="";
+
+            localStorage.setItem(
+                "currentPlayerPreset",
+                ""
+            );
+
+            renderCapsuleSetup();
+        }
+
+        return;
+    }
+
+    let text=
+    "请输入序号以选择预设：\n\n";
+
+    names.forEach((n,i)=>{
+
+        text+=
+        (i+1)+
+        ". "+
+        n+
+        "\n";
+    });
+
+    text+=
+    "\n不使用预设或新增预设请留空";
+
+    const value=
+    prompt(text);
+
+    if(value===null){
+        return;
+    }
+
+    if(value.trim()===""){
+
+        const action=
+        confirm(
+            "确定不使用自定义玩家名？\n\n取消则新增预设"
+        );
+
+        if(action){
+
+            currentPlayerPreset="";
+
+            localStorage.setItem(
+                "currentPlayerPreset",
+                ""
+            );
+
+            renderCapsuleSetup();
+
+        }else{
+
+            createPlayerPreset();
+        }
+
+        return;
+    }
+
+    if(!/^\d+$/.test(value.trim())){
+
+        alert("请输入数字");
+        openPlayerPresetDialog();
+        return;
+    }
+
+    const index=
+    parseInt(value)-1;
+
+    if(
+        index<0 ||
+        index>=names.length
+    ){
+
+        alert("请输入正确的序号");
+
+        openPlayerPresetDialog();
+
+        return;
+    }
+
+    const selected=
+    names[index];
+
+    const del=
+    confirm(
+        "确定使用“"+
+        selected+
+        "”？\n\n取消则删除该预设"
+    );
+
+    if(del){
+
+        currentPlayerPreset=
+        selected;
+
+        localStorage.setItem(
+            "currentPlayerPreset",
+            selected
+        );
+
+    }else{
+
+        if(
+            confirm(
+                "将删除“"+
+                selected+
+                "”"
+            )
+        ){
+
+            delete playerNamePresets[
+                selected
+            ];
+
+            localStorage.setItem(
+                "playerNamePresets",
+                JSON.stringify(
+                    playerNamePresets
+                )
+            );
+
+            currentPlayerPreset="";
+
+            localStorage.setItem(
+                "currentPlayerPreset",
+                ""
+            );
+        }
+    }
+
+    renderCapsuleSetup();
+}
+
+function createPlayerPreset(){
+
+    const raw=
+    prompt(
+        "请按顺序输入玩家名，用标点符号隔开"
+    );
+
+    if(
+        raw===null ||
+        !raw.trim()
+    ){
+
+        currentPlayerPreset="";
+
+        localStorage.setItem(
+            "currentPlayerPreset",
+            ""
+        );
+
+        renderCapsuleSetup();
+
+        return;
+    }
+
+    const names=
+    raw
+    .split(
+        /[，,。.\s、；;]+/
+    )
+    .map(
+        x=>x.trim()
+    )
+    .filter(
+        x=>x
+    );
+
+    if(!names.length){
+        return;
+    }
+
+    const presetName=
+    prompt(
+        "请输入预设名称"
+    );
+
+    if(
+        !presetName ||
+        !presetName.trim()
+    ){
+        return;
+    }
+
+    playerNamePresets[
+        presetName
+    ]=names;
+
+    localStorage.setItem(
+        "playerNamePresets",
+        JSON.stringify(
+            playerNamePresets
+        )
+    );
+
+    currentPlayerPreset=
+    presetName;
+
+    localStorage.setItem(
+        "currentPlayerPreset",
+        presetName
+    );
 
     renderCapsuleSetup();
 }
@@ -2023,7 +2302,7 @@ function toggleDead(index){
 
                 manualNightDeaths=manualNightDeaths.filter(x=>x!==index);
 
-                refreshCurrentPage();
+                refreshCurrentTableOnly();
             }
         )
 
@@ -2041,38 +2320,67 @@ function toggleDead(index){
 
                 checkWolfBeautyDeath();
 
-                refreshCurrentPage();
+                refreshCurrentTableOnly();
             }
         )
     }
 }
 
-function refreshCurrentPage(){
+function refreshCurrentTableOnly(){
 
-    if(currentPage==="settlement"){
-        showDeathSettlementPage();
-        return;
-    }
+    if(currentPage==="identity"){
 
-    if(currentPage==="voteResult"){
-        finishVoting();
+        const tbody =
+        document.querySelector("table");
+
+        if(!tbody) return;
+
+        showIdentityTable(false);
+
         return;
     }
 
     if(currentPage==="speech"){
+
         showSpeechPage(false);
+
         return;
     }
 
-    if(currentPage==="pkSpeech"){
+    if(currentPage==="settlement"){
+
+        showDeathSettlementPage();
+
+        return;
+    }
+}
+
+function refreshCurrentPage(){
+
+    const scrollY = window.scrollY;
+
+    if(currentPage==="settlement"){
+        showDeathSettlementPage();
+    }
+    else if(currentPage==="voteResult"){
+        finishVoting();
+    }
+    else if(currentPage==="speech"){
+        showSpeechPage(false);
+    }
+    else if(currentPage==="pkSpeech"){
         startPKSpeech(
             window.pkPendingPlayers,
             false
         );
-        return;
+    }
+    else{
+        showIdentityTable(false);
     }
 
-    showIdentityTable();
+    requestAnimationFrame(()=>{
+        window.scrollTo(0,scrollY);
+    });
 }
 
 function getWinText(){
@@ -2387,7 +2695,7 @@ function buildMarkControl(index){
             }
         }
 
-        showIdentityTable();
+        showIdentityTable(false);
 
         "
 
@@ -2400,7 +2708,13 @@ function buildMarkControl(index){
     </div>
     `;
 }
-function showIdentityTable(){
+function showIdentityTable(
+    
+    resetTimer=true
+){
+
+    const oldScrollY = window.scrollY;
+
     setPhaseTitle("夜晚");
 
     currentPage="identity";
@@ -2464,7 +2778,7 @@ function showIdentityTable(){
     const canEditFaction=identities.some(role=>["丘比特","混血儿","野孩子"].includes(role));
 
     html+=`
-    <table>
+    <table id="identityTable">
 
     <tr>
     <th>编号</th>
@@ -2487,7 +2801,7 @@ function showIdentityTable(){
         onclick="toggleDead(${p.index})">
         </button>
 
-        ${buildMarkControl(p.index)}<span class="playerNum" ${(identities.includes("丘比特")||identities.includes("野孩子"))?'onclick="togglePermanentMark('+p.index+')"':''} style="${permanentMarked.has(p.index)?'color:#b59b60;font-weight:bold;':''}${(identities.includes('丘比特')||identities.includes('野孩子'))?'cursor:pointer;':''}">${p.index+1}号</span>
+        ${buildMarkControl(p.index)}<span class="playerNum" ${(identities.includes("丘比特")||identities.includes("野孩子"))?'onclick="togglePermanentMark('+p.index+')"':''} style="${permanentMarked.has(p.index)?'color:#b59b60;font-weight:bold;':''}${(identities.includes('丘比特')||identities.includes('野孩子'))?'cursor:pointer;':''}">${getPlayerDisplayName(p.index)}</span>
         
 
         </td>
@@ -2503,19 +2817,43 @@ function showIdentityTable(){
 
     html+=`
     </table>
-
-    <div class="bottomSpacer"></div>
     `;
 
     html+=buildIdentityBottomButton(!!getWinText());
 
     document.getElementById("result").innerHTML=html;
 
+    requestAnimationFrame(()=>{
+        window.scrollTo(0,oldScrollY);
+
+        if(!resetTimer){
+            updateNightTimer();
+        }
+    });
+
     updatePageMode();
 
-    restartNightTimer();
+    if(resetTimer){
+        restartNightTimer();
+    }
 }
 
+function rebuildIdentityRows(){
+
+    const table=
+    document.getElementById(
+        "identityTable"
+    );
+
+    if(!table) return;
+
+    table.innerHTML=`
+    <tr>
+        <th>编号</th>
+        <th>身份</th>
+    </tr>
+    ` + buildIdentityRows();
+}
 
 function confirmEnterSpeech(){
 
@@ -2572,7 +2910,7 @@ function showDeathSettlementPage(){
 
     <span class="playerNum"
     style="${permanentMarked.has(i)?'color:#b59b60;font-weight:bold;':''}">
-    ${i+1}号
+    ${getPlayerDisplayName(i)}
     </span>
 
     </td>
@@ -2596,7 +2934,7 @@ function showDeathSettlementPage(){
     `;
     });
 
-    html+='</table><div class="bottomSpacer"></div>';
+    html+='</table>';
 
     if(getWinText()){
 
@@ -2730,6 +3068,17 @@ function restartNightTimer(){
     },1000);
 }
 
+function refreshSpeechTableOnly(){
+
+    const table=
+    document.getElementById("speechTable");
+
+    if(!table) return;
+
+    table.innerHTML=
+    buildSpeechRows();
+}
+
 function showSpeechPage(resetTimer=true){
 
     currentPage="speech";
@@ -2750,6 +3099,9 @@ function showSpeechPage(resetTimer=true){
         speechSeconds=0;
         speechTenths=0;
     }
+
+    const oldSeconds=speechSeconds;
+    const oldTenths=speechTenths;
 
     document.getElementById("result").innerHTML=`
     <div id="speechTimer"
@@ -2777,7 +3129,7 @@ function showSpeechPage(resetTimer=true){
 	身份表
 	</div>
 	
-	<table>
+	<table id="speechTable">
 	
 	<tr>
 	<th>编号</th>
@@ -2803,7 +3155,7 @@ function showSpeechPage(resetTimer=true){
 	permanentMarked.has(i)
 	?'color:#b59b60;font-weight:bold;':''
 	}">
-	${i+1}号
+	${getPlayerDisplayName(i)}
 	</span>
 	
 	</td>
@@ -2829,14 +3181,20 @@ function showSpeechPage(resetTimer=true){
 	
 	</table>
 
-    <div class="bottomSpacer"></div>
-
     <button class="bottomCapsuleBtn blue fixedBottomBtn"
     onclick="confirmEnterVote()">
     结束发言环节
     </button>`;
 
     updatePageMode();
+
+    if(!resetTimer){
+
+        speechSeconds=oldSeconds;
+        speechTenths=oldTenths;
+
+        updateSpeechTimer();
+    }
 
     if(resetTimer){
     restartSpeechTimer();
@@ -2920,7 +3278,7 @@ function startPKSpeech(
 	permanentMarked.has(i)
 	?'color:#b59b60;font-weight:bold;':''
 	}">
-	${i+1}号
+	${getPlayerDisplayName(i)}
 	</span>
 	
 	</td>
@@ -2945,8 +3303,6 @@ function startPKSpeech(
 	`).join("")}
 	
 	</table>
-
-    <div class="bottomSpacer"></div>
 
     <button
     class="bottomCapsuleBtn blue fixedBottomBtn"
@@ -3412,7 +3768,6 @@ function renderVoteSelectPage(){
     html+=`</div>`;
 
     html+=`
-    <div class="bottomSpacer"></div>
 
     ${
     isPKVote
@@ -3918,7 +4273,7 @@ if(isPKVote){
 
     <span class="playerNum"
     style="${permanentMarked.has(i)?'color:#b59b60;font-weight:bold;':''}">
-    ${i+1}号
+    ${getPlayerDisplayName(i)}
     </span>
 
     </td>
@@ -3943,8 +4298,6 @@ if(isPKVote){
     });
     html+=`
     </table>
-
-    <div class="bottomSpacer"></div>
     `;
 
     if(getWinText()){
