@@ -27,7 +27,6 @@ body{
     padding:20px 20px 86px 20px;
     background:#1f2230;
     overscroll-behavior-y:none;
-    touch-action:pan-y;
     -webkit-overflow-scrolling:auto;
     color:white;
     font-family:Arial;
@@ -35,7 +34,7 @@ body{
     justify-content:center;
     -webkit-user-select:none;
     user-select:none;
-	 touch-action:pan-y;
+	touch-action:pan-y;
 }
 
 .longContentContainer{
@@ -237,9 +236,7 @@ th,td{
     position:relative;
     text-align:center;
 }
-.numberCell{
-    text-align:center;
-}
+
 .numberCell .deadBtn{
     position:absolute;
     left:8px;
@@ -704,6 +701,17 @@ select option{
     top:-1px;
 }
 
+.timerClickable{
+    transition:
+    filter .08s ease;
+
+    -webkit-tap-highlight-color:transparent;
+}
+
+.timerClickable:active{
+    filter:brightness(.8);
+}
+
 </style>
 </head>
 
@@ -891,8 +899,11 @@ let speechStartTime=0;
 let nightTimer=null;
 let nightSeconds=0;
 let nightStartTime=0;
+let nightTimerStarted=false;
 let nightMarks={};
 let magicianTargets=[];
+
+const SAVE_VERSION = 2;
 
 const MARKS={
 
@@ -1065,6 +1076,8 @@ function applyPreset(name){
     );
 
     renderCapsuleSetup();
+
+    saveSetupDraft();
 }
 
 const thirdPartyRoles=[
@@ -1362,6 +1375,8 @@ function toggleAvailableRoles(){
     !showAvailableRoles;
 
     renderCapsuleSetup();
+
+    saveSetupDraft();
 }
 
 function renderCapsuleSetup(){
@@ -1642,8 +1657,10 @@ function renderCapsuleSetup(){
     wolfWinMode==="edge"
     ?"city"
     :"edge";
+    saveSetupDraft();
 
     renderCapsuleSetup();
+
 };
 
     document.getElementById(
@@ -1715,6 +1732,8 @@ function editSpecialRole(role){
     showAvailableRoles=true;
 
     renderCapsuleSetup();
+
+    saveSetupDraft();
 }
 
 function removeRoleFromSetup(role){
@@ -1729,6 +1748,8 @@ function removeRoleFromSetup(role){
     showAvailableRoles=true;
 
     renderCapsuleSetup();
+
+    saveSetupDraft();
 }
 
 function handleAddRole(role){
@@ -1828,6 +1849,8 @@ function addRoleToSetup(role,count=1){
     showAvailableRoles=true;
 
     renderCapsuleSetup();
+
+    saveSetupDraft();
 }
 
 function openPlayerPresetDialog(){
@@ -2060,6 +2083,293 @@ function createPlayerPreset(){
     renderCapsuleSetup();
 }
 
+function saveGameState(){
+
+    const saveData={
+
+        version:SAVE_VERSION,
+
+        identities,
+
+        deadPlayers:[...deadPlayers],
+
+        playerFaction,
+
+        playerBaseFaction,
+
+        night,
+
+        nightMarks,
+
+        manualNightDeaths,
+
+        settlementText,
+
+        permanentMarked:[
+            ...permanentMarked
+        ],
+
+        currentPage,
+
+        currentPlayerPreset,
+
+        nightSeconds,
+        speechSeconds,
+        speechTenths,
+
+        wolfWinMode,
+        controlRule,
+
+        setupRoles,
+        currentPreset,
+        showAvailableRoles,
+
+        votes,
+        voteLogs,
+        voteFinishedPlayers,
+
+        currentVoterIndex,
+        alivePlayers,
+        selectedVote,
+
+        votedOutPlayer,
+        pkPlayers,
+        isPKVote,
+
+        voteResultLocked,
+
+        pkPendingPlayers:
+        window.pkPendingPlayers||[],
+        
+        magicianTargets,
+
+        lastDreamTarget,
+        currentDreamTarget,
+        foolPlayer,
+        bloodMoonPendingDeath,
+        
+    };
+
+    localStorage.setItem(
+        "wolfJudgeAutoSave",
+        JSON.stringify(saveData)
+    );
+}
+
+function loadGameState(){
+
+    const raw=
+    localStorage.getItem(
+        "wolfJudgeAutoSave"
+    );
+
+    if(!raw){
+        return false;
+    }
+
+    try{
+    
+        const data=
+        JSON.parse(raw);
+
+        const version=
+        data.version||1;
+
+        if(version !== SAVE_VERSION){
+
+            localStorage.removeItem(
+                "wolfJudgeAutoSave"
+            );
+
+            return false;
+        }
+
+        identities=data.identities||[];
+
+        deadPlayers=
+        new Set(
+            data.deadPlayers||[]
+        );
+
+        playerFaction=
+        data.playerFaction||[];
+
+        playerBaseFaction=
+        data.playerBaseFaction||[];
+
+        currentPage=
+        data.currentPage||"identity";
+
+        night=data.night||1;
+
+        nightMarks=
+        data.nightMarks||{};
+
+        manualNightDeaths=
+        data.manualNightDeaths||[];
+
+        settlementText=
+        data.settlementText||"";
+
+        permanentMarked=
+        new Set(
+            data.permanentMarked||[]
+        );
+
+        currentPlayerPreset=
+        data.currentPlayerPreset||"";
+
+        nightSeconds=
+        data.nightSeconds||0;
+
+        speechSeconds=
+        data.speechSeconds||0;
+
+        speechTenths=
+        data.speechTenths||0;
+
+        wolfWinMode=
+        data.wolfWinMode||"edge";
+
+        controlRule=
+        !!data.controlRule;
+
+        setupRoles=
+        data.setupRoles||[];
+
+        currentPreset=
+        data.currentPreset||"custom";
+
+        showAvailableRoles=
+        !!data.showAvailableRoles;
+
+        votes=data.votes||{};
+        voteLogs=data.voteLogs||[];
+
+        voteFinishedPlayers=
+        data.voteFinishedPlayers||[];
+
+        currentVoterIndex=
+        data.currentVoterIndex||0;
+
+        alivePlayers=
+        data.alivePlayers||[];
+
+        selectedVote=
+        data.selectedVote||null;
+
+        votedOutPlayer=
+        data.votedOutPlayer||null;
+
+        pkPlayers=
+        data.pkPlayers||null;
+
+        isPKVote=
+        !!data.isPKVote;
+
+        voteResultLocked=
+        !!data.voteResultLocked;
+
+        window.pkPendingPlayers=
+        data.pkPendingPlayers||[];
+
+        magicianTargets=
+        data.magicianTargets||[];
+
+        lastDreamTarget=
+        data.lastDreamTarget||null;
+
+        currentDreamTarget=
+        data.currentDreamTarget||null;
+
+        foolPlayer=
+        data.foolPlayer||null;
+
+        bloodMoonPendingDeath=
+        data.bloodMoonPendingDeath||null;
+
+    return true;
+
+        }catch(e){
+
+        localStorage.removeItem(
+            "wolfJudgeAutoSave"
+        );
+
+        return false;
+    }
+}
+
+function saveSetupDraft(){
+
+    localStorage.setItem(
+        "wolfJudgeSetupDraft",
+
+        JSON.stringify({
+
+            setupRoles,
+            currentPreset,
+
+            showAvailableRoles,
+
+            wolfWinMode,
+
+            controlRule,
+
+            currentPlayerPreset
+        })
+    );
+}
+
+function loadSetupDraft(){
+
+    const raw=
+    localStorage.getItem(
+        "wolfJudgeSetupDraft"
+    );
+
+    if(!raw){
+        return false;
+    }
+
+    try{
+
+        const data=
+        JSON.parse(raw);
+
+        setupRoles=
+        data.setupRoles || [];
+
+        currentPreset=
+        data.currentPreset || "custom";
+
+        showAvailableRoles=
+        !!data.showAvailableRoles;
+
+        wolfWinMode=
+        data.wolfWinMode || "edge";
+
+        controlRule=
+        !!data.controlRule;
+
+        currentPlayerPreset=
+        data.currentPlayerPreset || "";
+
+        return true;
+
+    }catch(e){
+
+        return false;
+    }
+}
+
+function saveEverything(){
+
+    saveGameState();
+
+    saveSetupDraft();
+}
+
 function startGame(){
 
     let totalPlayers=getTotalPlayers();
@@ -2132,6 +2442,8 @@ function startGame(){
 
 
     updatePlayer();
+
+    saveEverything();
 }
 
 function updatePlayer(){
@@ -2351,6 +2663,8 @@ function toggleDead(index){
 }
 
 function refreshCurrentTableOnly(){
+
+    saveEverything();
 
     if(currentPage==="identity"){
 
@@ -2752,9 +3066,10 @@ function buildMarkControl(index){
     `;
 }
 function showIdentityTable(
-    
     resetTimer=true
 ){
+
+    saveEverything();
 
     const oldScrollY = window.scrollY;
 
@@ -2794,7 +3109,7 @@ function showIdentityTable(
     html+=`
     <div
     id="nightTimer"
-
+    class="timerClickable"
     onclick="restartNightTimer()"
 
     style="
@@ -2877,9 +3192,10 @@ function showIdentityTable(
     updatePageMode();
 
     if(resetTimer){
-
         scrollToTop();
-        restartNightTimer();
+        nightTimerStarted=false;
+        nightSeconds=0;
+        updateNightTimer();
     }
 }
 
@@ -2919,6 +3235,8 @@ function showDeathSettlementPage(
     if(scrollTop){
     scrollToTop();
 }
+
+    saveEverything();
 
     setPhaseTitle("白天");
 
@@ -3098,6 +3416,7 @@ function updateNightTimer(){
 }
 
 function restartNightTimer(){
+    nightTimerStarted=true;
 
     if(nightTimer){
         clearInterval(nightTimer);
@@ -3135,6 +3454,8 @@ function refreshSpeechTableOnly(){
 
 function showSpeechPage(resetTimer=true){
 
+    saveEverything();
+
     currentPage="speech";
     setPhaseTitle("白天");
 
@@ -3158,8 +3479,10 @@ function showSpeechPage(resetTimer=true){
     const oldTenths=speechTenths;
 
     document.getElementById("result").innerHTML=`
-    <div id="speechTimer"
-	onclick="restartSpeechTimer()"
+    <div
+    id="speechTimer"
+    class="timerClickable"
+    onclick="restartSpeechTimer()"
 	style="
 	text-align:center;
 	font-size:56px;
@@ -3266,6 +3589,8 @@ function startPKSpeech(
     resetTimer=true
 ){
 
+    saveEverything();
+
     window.pkPendingPlayers=players;
     currentPage="pkSpeech";
     setPhaseTitle("白天");
@@ -3287,7 +3612,9 @@ function startPKSpeech(
     }
 
     document.getElementById("result").innerHTML=`
-    <div id="speechTimer"
+    <div
+    id="speechTimer"
+    class="timerClickable"
     onclick="restartSpeechTimer()"
     style="
     text-align:center;
@@ -4501,7 +4828,10 @@ function confirmRestart(){
             if(speechTimer){
                 clearInterval(speechTimer);
                 speechTimer=null;
-}
+        }
+            localStorage.removeItem(
+            "wolfJudgeAutoSave"
+    );
         }
     );
 }
@@ -4588,6 +4918,42 @@ if("serviceWorker" in navigator){
     });
 
 }
+
+if(loadGameState()){
+
+    if(identities.length){
+
+        switch(currentPage){
+
+            case "speech":
+                showSpeechPage(false);
+                break;
+
+            case "pkSpeech":
+                startPKSpeech(
+                    window.pkPendingPlayers||[],
+                    false
+                );
+                break;
+
+            case "settlement":
+                showDeathSettlementPage(false);
+                break;
+
+            case "voteResult":
+                finishVoting();
+                break;
+
+            default:
+                showIdentityTable(false);
+        }
+
+    }else{
+
+        renderCapsuleSetup();
+    }
+}
+
 </script>
 
 </body>
