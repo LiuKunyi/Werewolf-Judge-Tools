@@ -4999,21 +4999,25 @@ function showRestoreDialog(){
     }
 }
 
-if(loadGameState()){
+window.addEventListener("load",()=>{
 
-    showRestoreDialog();
+    if(loadGameState()){
 
-}else if(
-    loadSetupDraft() &&
-    setupRoles.length
-){
+        showRestoreDialog();
 
-    renderCapsuleSetup();
+    }else if(
+        loadSetupDraft() &&
+        setupRoles.length
+    ){
 
-}else{
+        renderCapsuleSetup();
 
-    applyPreset("witch6");
-}
+    }else{
+
+        applyPreset("witch6");
+    }
+
+});
 
 </script>
 
