@@ -3123,12 +3123,11 @@ function showIdentityTable(
     margin-bottom:8px;
     cursor:pointer;
     user-select:none;
-    ">
-
-    00:00
-
-    </div>
-    `;
+	    
+	    >
+	--:--
+	</div>
+	`;
 	
 	html+=`
 	<div class="pageSubTitle">
@@ -3230,10 +3229,23 @@ function confirmEnterSpeech(){
     );
 }
 
+function stopNightTimer(){
+
+    if(nightTimer){
+
+        clearInterval(nightTimer);
+        nightTimer=null;
+    }
+
+    nightTimerStarted=false;
+    nightSeconds=0;
+}
 
 function showDeathSettlementPage(
     scrollTop=true
 ){
+
+	stopNightTimer();
 
     if(scrollTop){
     scrollToTop();
@@ -3401,6 +3413,13 @@ function updateNightTimer(){
     );
 
     if(!el)return;
+
+    if(!nightTimerStarted){
+
+        el.innerText="--:--";
+
+        return;
+    }
 
     const m=
     String(
