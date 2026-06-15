@@ -724,8 +724,18 @@ select option{
 
 <div id="miniHeader">
 🐺 狼人杀
-</div>
 
+<span
+onclick="confirmRestart()"
+style="
+margin-left:10px;
+cursor:pointer;
+opacity:.75;
+">
+↻
+</span>
+
+</div>
 <div id="setupPage">
 
 <div id="capsuleSetup"></div>
@@ -2835,9 +2845,8 @@ onclick="confirmStartVote()">
     return `
     <button
     class="bottomCapsuleBtn gold fixedBottomBtn"
-    style="font-size:30px !important;margin-top:30px"
     onclick="confirmRestart()">
-    ↻
+    完成
     </button>`;
 
 }
@@ -3124,7 +3133,7 @@ function showIdentityTable(
     cursor:pointer;
     user-select:none;
 	    
-	    >
+	">
 	--:--
 	</div>
 	`;
@@ -3325,9 +3334,8 @@ function showDeathSettlementPage(
 
         html+=`<button
         class="bottomCapsuleBtn gold fixedBottomBtn"
-        style="font-size:30px !important"
         onclick="confirmRestart()">
-        ↻
+        完成
         </button>`;
 
     }else{
@@ -4716,9 +4724,8 @@ if(isPKVote){
         html+=`
         <button
         class="bottomCapsuleBtn gold fixedBottomBtn"
-        style="font-size:30px !important"
         onclick="confirmRestart()">
-        ↻
+        完成
         </button>
         `;
 
@@ -4946,12 +4953,7 @@ function showRestoreDialog(){
             "检测到未完成对局，是否恢复？"
         )
     ){
-
-        localStorage.removeItem(
-            "wolfJudgeAutoSave"
-        );
-
-        document.getElementById("setupPage")
+	document.getElementById("setupPage")
         .classList.add("hidden");
 
         document.getElementById("gamePage")
