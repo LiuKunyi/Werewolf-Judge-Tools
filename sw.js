@@ -1,8 +1,8 @@
-const CACHE_NAME="werewolf-1.8.5a";
+const CACHE_NAME="werewolf-local";
 
 const FILES=[
     "./",
-    "./index.html",
+    
     "./manifest.json",
     "./icon.png"
 ];
@@ -20,17 +20,17 @@ self.addEventListener("install",event=>{
 
 self.addEventListener("activate",event=>{
 
-    self.clients.claim();
+
 
     event.waitUntil(
 
-        caches.keys().then(keys=>{
+        self.clients.claim().then(()=>caches.keys()).then(keys=>{
 
             return Promise.all(
 
                 keys.map(key=>{
 
-                    if(key!==CACHE_NAME){
+                    if(key.startsWith("werewolf-") && key!==CACHE_NAME){
 
                         return caches.delete(key);
 
@@ -49,7 +49,7 @@ self.addEventListener("fetch",event=>{
 
     event.respondWith(
 
-        caches.match(event.request)
+        caches.open(CACHE_NAME).then(cache=>cache.match(event.request))
         .then(response=>{
 
             return response||fetch(event.request);
