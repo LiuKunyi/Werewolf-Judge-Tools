@@ -699,18 +699,26 @@ select option{
 }
 
 body{box-sizing:border-box;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0 16px;font-family:system-ui,"Microsoft YaHei",sans-serif}
-.tool-nav{width:min(100%,1120px);display:flex;align-items:center;gap:16px;padding:calc(18px + env(safe-area-inset-top)) 0 18px;margin-bottom:clamp(16px,4vh,46px);border-bottom:1px solid #ffffff20}
-.tool-nav a{display:flex;align-items:center;gap:9px;color:#fff;text-decoration:none;font-size:17px;font-weight:600}
-.tool-nav a+a{color:#c8ced6;font-size:14px;font-weight:400;border-left:1px solid #ffffff35;padding-left:16px}
-.tool-nav a:hover{color:#75e0df}
-.tool-foot{margin-top:auto;padding:36px 0 calc(24px + env(safe-area-inset-bottom));font:12px/1.5 system-ui;color:#a9afbc;text-align:center}
-@media(max-width:400px){.tool-nav{gap:10px}.tool-nav a+a{padding-left:10px;font-size:12px}.tool-nav a{font-size:15px}}
-.container{box-sizing:border-box;width:100%;max-width:600px}#mainTitle{font-size:clamp(24px,5vw,32px);margin-top:4px}.tool-foot{padding-bottom:96px}@media(max-width:500px){.container{padding:14px}}
+
+body{padding-top:70px}
+.standalone-logo{position:fixed;top:8px;left:28px;width:40px;height:40px;z-index:99999}
+.restart{position:absolute;right:20px;top:12px;padding:7px 10px;color:#c8ced6;background:none;border:0;font:14px sans-serif;cursor:pointer}
+footer{margin-top:auto;padding:36px 0 96px;color:#aaa;text-align:center;font-size:14px}
+.container{box-sizing:border-box;width:100%;max-width:600px}#mainTitle{font-size:clamp(24px,5vw,32px);margin-top:4px}@media(max-width:500px){.container{padding:14px}}
 </style>
 </head>
 
 <body>
-<header class="tool-nav"><a href="https://cn.thelight.ren/cn/" target="_top" aria-label="TheLIGHT 中文首页"><svg viewBox="0 0 50 34" width="35" height="26" aria-hidden="true"><path fill="#35c8cd" d="M0 2h23v4H16v28h-4V6H0z"/><path fill="#75e0df" d="M27 2h23v4H38v28h-4V6h-7z"/><path fill="#ffa466" d="M21 2h10l-2 4H19z"/></svg>TheLIGHT</a><a target="_top" href="https://cn.thelight.ren/cn/werewolf/">狼人杀法官助手</a><button type="button" onclick="confirmRestart()" style="margin-left:auto;padding:6px 0;background:none;border:0;color:#c8ced6;font-size:14px;cursor:pointer">重开</button></header>
+<script>
+if(window.top===window.self){
+ const home=document.createElement('a');
+ home.href='/';
+ home.className='standalone-logo';
+ home.innerHTML='<img src="/images/logo.webp" width="40" height="40" alt="返回首页">';
+ document.body.append(home);
+}
+</script>
+<button type="button" class="restart" onclick="confirmRestart()">重开</button>
 
 <div class="container">
 
@@ -5025,6 +5033,6 @@ window.addEventListener("load",()=>{
 
 </script>
 
-<footer class="tool-foot">© 2026 TheLIGHT. All rights reserved.</footer>
+<footer>© 2026 见意　保留所有权利</footer>
 </body>
 </html>
